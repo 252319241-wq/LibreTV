@@ -12,3 +12,7 @@ vitest-results.json
 .zcode/
 .codebuddy/
 generated-images/
+# LibreTV local deployment runtime and secrets
+libretv/
+config.local.cmd
+backups/

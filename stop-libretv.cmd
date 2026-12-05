@@ -1,0 +1,5 @@
+@echo off
+setlocal
+set "PORT=8080"
+if exist "%~dp0config.local.cmd" call "%~dp0config.local.cmd"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$launchers = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'cmd.exe' -and $_.CommandLine -like '*start-libretv.cmd*' }); if ($launchers.Count -gt 0) { foreach ($p in $launchers) { Write-Host ('Stopping LibreTV launcher (PID ' + $p.ProcessId + ') ...'); & taskkill.exe /PID $p.ProcessId /T /F 2>&1 | Out-Null } } else { $conns = @(Get-NetTCPConnection -LocalPort %PORT% -State Listen -ErrorAction SilentlyContinue); if ($conns.Count -eq 0) { Write-Host 'LibreTV is not running on port %PORT%.' } else { foreach ($c in $conns) { Write-Host ('Stopping LibreTV (PID ' + $c.OwningProcess + ') ...'); Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue } } }; Write-Host 'Done.'"

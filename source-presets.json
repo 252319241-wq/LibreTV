@@ -1,0 +1,199 @@
+{
+  "name": "公开源实测清单 2026-11-29",
+  "sources": [
+    {
+      "name": "豪华资源",
+      "url": "https://hhzyapi.com/api.php/provide/vod"
+    },
+    {
+      "name": "360 资源",
+      "url": "https://360zy.com/api.php/provide/vod"
+    },
+    {
+      "name": "非凡影视",
+      "url": "http://ffzy5.tv/api.php/provide/vod"
+    },
+    {
+      "name": "红牛资源 3",
+      "url": "https://www.hongniuzy3.com/api.php/provide/vod"
+    },
+    {
+      "name": "U酷影视",
+      "url": "https://api.ukuapi88.com/api.php/provide/vod"
+    },
+    {
+      "name": "魔都资源",
+      "url": "https://www.mdzyapi.com/api.php/provide/vod"
+    },
+    {
+      "name": "Qlys 公开源",
+      "url": "https://www.qlys.cc/api.php/provide/vod"
+    },
+    {
+      "name": "360 资源（备用接口）",
+      "url": "https://360zy.com/api.php/seaxml/vod"
+    },
+    {
+      "name": "360 资源（zyzz）",
+      "url": "https://360zyzz.com/api.php/provide/vod"
+    },
+    {
+      "name": "金鹰资源（通用）",
+      "url": "https://jyzyapi.com/provide/vod"
+    },
+    {
+      "name": "金鹰资源（M3U8）",
+      "url": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json"
+    },
+    {
+      "name": "非凡资源",
+      "url": "https://api.ffzyapi.com/api.php/provide/vod"
+    },
+    {
+      "name": "金鹰资源（备用域名）",
+      "url": "https://jinyingzy.com/api.php/provide/vod"
+    },
+    {
+      "name": "优质资源",
+      "url": "https://api.yyzy-tv.vip/inc/apijson.php"
+    },
+    {
+      "name": "无尽资源",
+      "url": "https://api.wujinapi.com/api.php/provide/vod"
+    },
+    {
+      "name": "暴风资源",
+      "url": "https://bfzy2.tv/api.php/provide/vod"
+    },
+    {
+      "name": "速播资源",
+      "url": "https://subocj.com/api.php/provide/vod"
+    },
+    {
+      "name": "滴滴资源",
+      "url": "https://api.ddapi.cc/api.php/provide/vod"
+    }
+  ],
+  "liveSources": [
+    {
+      "name": "iptv-org CN",
+      "url": "https://iptv-org.github.io/iptv/countries/cn.m3u"
+    },
+    {
+      "name": "iptv-org Movies",
+      "url": "https://iptv-org.github.io/iptv/categories/movies.m3u"
+    },
+    {
+      "name": "iptv-org Series",
+      "url": "https://iptv-org.github.io/iptv/categories/series.m3u"
+    },
+    {
+      "name": "美国综合频道",
+      "url": "https://iptv-org.github.io/iptv/countries/us.m3u"
+    },
+    {
+      "name": "全球纪录片频道",
+      "url": "https://iptv-org.github.io/iptv/categories/documentary.m3u"
+    },
+    {
+      "name": "裤佬直播",
+      "url": "https://iptv.445569.xyz/live.m3u"
+    },
+    {
+      "name": "iptv-org 中文",
+      "url": "https://iptv-org.github.io/iptv/languages/zho.m3u"
+    },
+    {
+      "name": "iptv-org 日本",
+      "url": "https://iptv-org.github.io/iptv/countries/jp.m3u"
+    },
+    {
+      "name": "iptv-org 韩国",
+      "url": "https://iptv-org.github.io/iptv/countries/kr.m3u"
+    },
+    {
+      "name": "iptv-org 台湾",
+      "url": "https://iptv-org.github.io/iptv/countries/tw.m3u"
+    },
+    {
+      "name": "iptv-org 德国",
+      "url": "https://iptv-org.github.io/iptv/countries/de.m3u"
+    },
+    {
+      "name": "iptv-org 法国",
+      "url": "https://iptv-org.github.io/iptv/countries/fr.m3u"
+    },
+    {
+      "name": "iptv-org 加拿大",
+      "url": "https://iptv-org.github.io/iptv/countries/ca.m3u"
+    },
+    {
+      "name": "iptv-org 俄罗斯",
+      "url": "https://iptv-org.github.io/iptv/countries/ru.m3u"
+    },
+    {
+      "name": "综合直播1线",
+      "url": "http://193.123.86.190:14888/TV/iptv.php"
+    },
+    {
+      "name": "PPV体育",
+      "url": "https://jsnzkpg4.pages.dev/https://www.korice.eu.org/ppv_m3u.php"
+    },
+    {
+      "name": "iptv-org 新闻",
+      "url": "https://iptv-org.github.io/iptv/categories/news.m3u"
+    },
+    {
+      "name": "iptv-org 动画",
+      "url": "https://iptv-org.github.io/iptv/categories/animation.m3u"
+    },
+    {
+      "name": "iptv-org 教育",
+      "url": "https://iptv-org.github.io/iptv/categories/education.m3u"
+    },
+    {
+      "name": "iptv-org 科学",
+      "url": "https://iptv-org.github.io/iptv/categories/science.m3u"
+    },
+    {
+      "name": "iptv-org 音乐",
+      "url": "https://iptv-org.github.io/iptv/categories/music.m3u"
+    },
+    {
+      "name": "iptv-org 体育",
+      "url": "https://iptv-org.github.io/iptv/categories/sports.m3u"
+    },
+    {
+      "name": "iptv-org 少儿",
+      "url": "https://iptv-org.github.io/iptv/categories/kids.m3u"
+    },
+    {
+      "name": "iptv-org 旅行",
+      "url": "https://iptv-org.github.io/iptv/categories/travel.m3u"
+    },
+    {
+      "name": "iptv-org 英国",
+      "url": "https://iptv-org.github.io/iptv/countries/uk.m3u"
+    },
+    {
+      "name": "iptv-org 新加坡",
+      "url": "https://iptv-org.github.io/iptv/countries/sg.m3u"
+    },
+    {
+      "name": "iptv-org 印度",
+      "url": "https://iptv-org.github.io/iptv/countries/in.m3u"
+    },
+    {
+      "name": "iptv-org 西班牙",
+      "url": "https://iptv-org.github.io/iptv/countries/es.m3u"
+    },
+    {
+      "name": "iptv-org 意大利",
+      "url": "https://iptv-org.github.io/iptv/countries/it.m3u"
+    },
+    {
+      "name": "iptv-org 巴西",
+      "url": "https://iptv-org.github.io/iptv/countries/br.m3u"
+    }
+  ]
+}
