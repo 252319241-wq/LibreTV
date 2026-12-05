@@ -1,0 +1,6 @@
+# Keep Windows batch files CRLF so cmd.exe parses parenthesized blocks correctly.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Prebuilt standalone package is binary.
+*.tar.gz binary
