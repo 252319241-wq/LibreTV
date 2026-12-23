@@ -1,6 +1,6 @@
 'use client';
 
-import type { SearchResponse, SearchStreamEvent, SourceSearchOutcome, VideoDetail, DoubanResponse, BangumiCalendarResponse, AuthStatusResponse, SourceConfig, SearchResultItem, LivePlaylistResponse, LiveEpgResponse, SourceListPayload, QualityProbeItem, QualityProbeResult } from './types';
+import type { SearchResponse, SearchStreamEvent, SourceSearchOutcome, VideoDetail, DoubanResponse, BangumiCalendarResponse, AuthStatusResponse, SourceConfig, SearchResultItem, LivePlaylistResponse, LiveEpgResponse, SourceListPayload, SourceSyncResponse, QualityProbeItem, QualityProbeResult } from './types';
 
 /**
  * 客户端 API 封装。401 时触发全局事件打开登录框，
@@ -107,6 +107,13 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   status: () => request<AuthStatusResponse>('/api/status'),
+
+  /**
+   * 登录后的源自动同步检测（iptv-org/iptv）。
+   * 必须已登录：服务端 guardRequest 未登录返回 401；未满 7 天只返回本地状态，不访问上游。
+   */
+  sourceSync: () =>
+    request<SourceSyncResponse>('/api/source-sync', { method: 'POST' }),
 
   login: (password: string) =>
     request<{ success: boolean }>('/api/auth', {

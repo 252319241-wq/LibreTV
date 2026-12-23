@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isPasswordConfigured, sessionFromCookieHeader } from '@/lib/auth';
-import { getEnvSources } from '@/lib/env-sources';
-import { getEnvLiveSources } from '@/lib/env-live-sources';
+import { getEffectiveSourcePresets } from '@/lib/source-sync';
 import { getEnvSubscriptions } from '@/lib/env-subscriptions';
 import { getEnvRecommendSource } from '@/lib/env-recommend-source';
 import { getEnvImageMode } from '@/lib/env-image-mode';
@@ -12,15 +11,17 @@ export const runtime = 'nodejs';
 export async function GET(req: Request) {
   const passwordRequired = isPasswordConfigured();
   const verified = passwordRequired && sessionFromCookieHeader(req.headers.get('cookie'));
+  // 已完成的 7 天自动同步结果优先；这里只读本地状态，未登录访问 /api/status 也不会访问上游
+  const presets = getEffectiveSourcePresets();
   return NextResponse.json({
     passwordRequired,
     verified,
     // 构建时由 next.config.ts 从 package.json 注入
     version: process.env.APP_VERSION || 'dev',
-    // 部署者通过 DEFAULT_SOURCES 预置的采集站
-    defaultSources: getEnvSources(),
-    // 部署者通过 DEFAULT_LIVE_SOURCES 预置的直播源（M3U 订阅）
-    defaultLiveSources: getEnvLiveSources(),
+    // 部署者通过 DEFAULT_SOURCES 预置的采集站（自动同步清理后的可用列表）
+    defaultSources: presets.sources,
+    // 部署者通过 DEFAULT_LIVE_SOURCES 预置的直播源（M3U 订阅，自动同步清理后的可用列表）
+    defaultLiveSources: presets.liveSources,
     // 部署者通过 DEFAULT_SUBSCRIPTIONS 预置的 SourceList 订阅链接
     defaultSubscriptions: getEnvSubscriptions(),
     // 部署者通过 DEFAULT_RECOMMEND_SOURCE 指定的首页推荐数据源默认值（未配置时为 null）

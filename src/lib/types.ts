@@ -142,6 +142,31 @@ export interface AuthStatusResponse {
   defaultImageMode: 'direct' | 'proxy' | null;
 }
 
+/** 演示源被清理时的记录（/api/source-sync） */
+export interface SourceSyncRemovedSource {
+  name: string;
+  url: string;
+}
+
+/** 登录后自动同步 iptv-org 源的结果（/api/source-sync） */
+export interface SourceSyncResponse {
+  /** 本次请求是否真正执行了上游检测（到期且不在失败退避期内） */
+  checked: boolean;
+  /** 当前是否已到 7 天检测周期 */
+  due: boolean;
+  /** 本次检测是否移除了失效源 */
+  updated: boolean;
+  sources: SourceConfig[];
+  liveSources: LiveSourceConfig[];
+  removedSources: SourceSyncRemovedSource[];
+  removedLiveSources: SourceSyncRemovedSource[];
+  lastSyncAt?: number;
+  nextSyncAt?: number;
+  /** 检测时读取到的 iptv-org/iptv 仓库最新提交（短 SHA） */
+  repoCommit?: string;
+  error?: string;
+}
+
 // —— 直播 / IPTV ——
 
 /** 直播源（M3U 订阅）配置 */

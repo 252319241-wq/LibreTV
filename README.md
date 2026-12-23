@@ -22,6 +22,7 @@ LibreTV Next.js 迁移版：免费在线视频聚合搜索与观看平台。基�
 - **进度同步**：播放进度与观看历史存于本机 IndexedDB，精确到秒的续播
 - **换源测速**：跨源搜索同名资源并测速排序，一键切换保留集数位置
 - **源测试与订阅**：一键探活点播源与直播源（支持批量测活）；搜索时自动记录各源健康度，连续失败的源按阶梯时长自动停用（30 分钟 → 24 小时 → 长期），可一键恢复；订阅远程源列表（一份 LibreTV-SourceList JSON 可同时下发点播源与直播源，也可直接填 TVBOX 配置地址，自动导入其中可直接使用的接口），可导出分享
+- **源自动同步（7 天）**：登录后按 7 天周期校验预置点播/直播源并清理失效项；未登录不处理。iptv-org/iptv 仅提供直播 M3U，因此直播源从 iptv-org 刷新校验，点播源只复检现有配置、不自动新增
 - **首页推荐**：豆瓣（电影/剧集分类浏览）、Bangumi 新番放送表或影视榜单（豆瓣周榜 + 百度热播，经 60s API），设置中切换；均服务端直连 + 缓存，Bangumi/榜单免 key 免配置（`60S_API_BASE` 可指向自部署 60s 实例）
 - **PWA**：可安装到桌面 / 主屏幕，亮暗双主题无首屏闪烁
 
@@ -120,6 +121,7 @@ PASSWORD=your-password npm start   # 监听 8080
 | `DEFAULT_SUBSCRIPTIONS` | 否 | 预置数据源订阅（LibreTV-SourceList JSON 链接，也接受 TVBOX 配置与接口目录地址），JSON 数组：`["https://.../sources.json", {"url":"https://.../list.json","name":"名称","refreshDays":10}]`。首次访问自动导入点播源与直播源，之后按 `refreshDays`（1-365，缺省 1 天）静默刷新；用户删除后不再自动加回。`refreshDays` 只是初始值，用户在源管理面板改过之后以面板设置为准 |
 | `DEFAULT_RECOMMEND_SOURCE` | 否 | 首页推荐数据源的默认值（`douban` / `bangumi` / `hot-list`，出厂默认 `hot-list`）；仅对未在设置中主动选择过的用户生效，用户的选择始终优先 |
 | `LIVE_ALLOW_PRIVATE` | 否 | 设为 `1` 时允许直播流代理访问内网/保留地址（自建 IPTV 场景），默认关闭以维持 SSRF 防护 |
+| `SOURCE_SYNC_STATE_FILE` | 否 | 源自动同步状态文件路径，默认 `<运行目录>/.libretv/source-sync.json`（standalone 下即 `libretv/.libretv/source-sync.json`） |
 
 ## 使用说明
 
@@ -139,6 +141,19 @@ PASSWORD=your-password npm start   # 监听 8080
 完整说明见 [直播 / IPTV 文档](https://libretv.is-an.org/wiki/Live-IPTV.html)。
 
 > ⚠️ 项目不内置任何频道源，也不存储、不制作任何直播内容，仅提供第三方公开播放列表的解析与播放能力，内容的合法性由对应数据源负责。内网自建源默认被 SSRF 防护拦截，自部署者可显式设置 `LIVE_ALLOW_PRIVATE=1` 放行。
+
+## 源自动同步（每 7 天）
+
+登录 LibreTV 后，前端会调用鉴权接口 `POST /api/source-sync` 检查源是否需要更新：
+
+- **只在登录后处理**：未登录时不会调用该接口；路由本身也强制鉴权（未登录返回 401），因此未登录不会产生任何上游检测请求。`/api/status` 只读取本地已有结果，不访问上游。
+- **7 天节流**：两次**成功**检测之间至少间隔 7 天（固定周期，不可通过环境变量关闭/缩短）。即使用户每天登录，未满 7 天也只读取本地状态、不重复请求上游；满 7 天后的首次登录触发一次检测，并弹出同步结果提示。
+- **直播源**：读取 [iptv-org/iptv](https://github.com/iptv-org/iptv) 最新提交信息，并重新拉取校验 `DEFAULT_LIVE_SOURCES` 中配置的 M3U（包含 iptv-org 官方列表与其他公开列表）。请求成功、含 `#EXTM3U` 头且能解析出频道的源保留；HTTP 失败、超时、空列表或非 M3U 的源清理。
+- **点播源**：iptv-org/iptv 仅提供直播 M3U/频道数据，**不提供 Apple CMS 点播接口**。因此自动同步不会新增点播源；会复检 `DEFAULT_SOURCES` 中已配置的采集站（搜索 `test` 能返回合法 JSON 即视为可用），清理失效项。
+- **保护策略**：单个源失效会按「仅保留可用源」清理；若某一整类源全部检测失败（如断网或上游整体故障），保留旧列表、不推进 7 天计时，并在 10 分钟退避后于下次登录重试，避免把可用配置清空。
+- **持久化**：同步结果写入运行目录 `.libretv/source-sync.json`（可用 `SOURCE_SYNC_STATE_FILE` 覆盖；已加入 `.gitignore`），服务重启后仍保留清理结果与 7 天节流。`/api/status` 返回清理后的预置源；`source-presets.json` 本身保留为候选池，失效项不会写回（这样它恢复后可在下一次检测中重新自动纳入）。
+- **范围说明**：这是**源级**校验，不会在登录时逐频道测活（数千频道耗时且易被上游限流）；频道级可用性仍由源管理里的「测活」按需检查。EPG 不在 iptv-org/iptv 中（在独立的 `iptv-org/epg`），本功能不处理 EPG。
+- 只作用于环境变量预置源（`DEFAULT_SOURCES` / `DEFAULT_LIVE_SOURCES`）；用户在「源管理」中手动添加的源、自定义源和订阅源不受影响。预置源配置变化（`source-presets.json` 内容变更）会使 `seedHash` 失效，下一次登录会立即重新检测。
 
 ## 数据源订阅 / 分享
 

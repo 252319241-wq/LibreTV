@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useQueryClient } from '@tanstack/react-query';
 import { api, onUnauthorized, STATUS_QUERY_KEY } from '@/lib/client-api';
 import { applyEnvPresets } from '@/lib/subscription-sync';
+import { checkSourceSync } from '@/lib/source-sync-client';
 import type { AuthStatusResponse } from '@/lib/types';
 import { useToast } from './toast';
 
@@ -47,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [modalOpen, setModalOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const sourceSyncStartedRef = useRef(false);
 
   // 与 Providers 共用同一 query key 与缓存，避免 /api/status 被请求两次
   useEffect(() => {
@@ -78,6 +80,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }),
     []
   );
+
+  // 登录后 / 已登录会话打开站点时触发一次源同步检测（服务端 7 天节流）。
+  // 未登录（verified=false）不调用任何接口；用户每天登录也只会每 7 天真正访问上游。
+  useEffect(() => {
+    if (!verified) {
+      sourceSyncStartedRef.current = false;
+      return;
+    }
+    if (sourceSyncStartedRef.current) return;
+    sourceSyncStartedRef.current = true;
+    let active = true;
+    void checkSourceSync().then((res) => {
+      if (!active || !res) return;
+      // 同步可能发生在 /api/status 缓存填充之前/之后：把清理后的列表回写缓存，
+      // 后续 applyEnvPresets 补跑时不会又把旧预置覆盖回来。
+      queryClient.setQueryData<AuthStatusResponse>(STATUS_QUERY_KEY, (old) =>
+        old
+          ? {
+              ...old,
+              defaultSources: res.sources,
+              defaultLiveSources: res.liveSources,
+            }
+          : old
+      );
+      if (!res.checked) return;
+      const removed = res.removedSources.length + res.removedLiveSources.length;
+      if (res.error) {
+        toast(`源自动同步失败：${res.error}`, 'warning');
+      } else if (res.updated) {
+        toast(
+          `源自动同步完成：清理 ${removed} 个失效源，保留 ${res.sources.length} 个点播源、${res.liveSources.length} 个直播源`,
+          'success'
+        );
+      } else {
+        toast(
+          `源检查完成：保留 ${res.sources.length} 个点播源、${res.liveSources.length} 个直播源`,
+          'success'
+        );
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [verified, queryClient, toast]);
 
   const openLogin = useCallback(() => setModalOpen(true), []);
 

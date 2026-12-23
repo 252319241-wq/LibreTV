@@ -16,3 +16,5 @@ generated-images/
 libretv/
 config.local.cmd
 backups/
+# 源自动同步状态（运行时生成，不入库）
+.libretv/
